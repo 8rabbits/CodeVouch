@@ -1,0 +1,70 @@
+# AI Bug Pattern Library for React
+
+patterns:
+  - id: "react_useeffect_missing_cleanup"
+    language: "javascript"
+    description: "AI-generated useEffect hooks often omit cleanup functions, causing memory leaks when components unmount"
+    observed_in:
+      - "Kimi-generated React components with subscriptions"
+      - "Claude-generated event listener setup"
+    detection_method: "regex"
+    regex_pattern: "useEffect\s*\(\s*\(\s*\)\s*=>\s*\{[^}]*(?:subscribe|addEventListener|setInterval|setTimeout)[^}]*\}\s*\,\s*\[\s*\]\s*\)"
+    severity: "medium"
+    fix_suggestion: "Return cleanup function: return () => { subscription.unsubscribe(); }"
+    frameworks: ["react"]
+
+  - id: "react_useeffect_missing_deps"
+    language: "javascript"
+    description: "AI-generated useEffect hooks often have incomplete or missing dependency arrays, causing infinite loops or stale closures"
+    observed_in:
+      - "Kimi-generated useEffect with external dependencies"
+    detection_method: "regex"
+    regex_pattern: "useEffect\s*\(\s*\(\s*\)\s*=>"
+    severity: "medium"
+    fix_suggestion: "Add exhaustive dependency array. Use eslint-plugin-react-hooks to catch missing dependencies"
+    frameworks: ["react"]
+
+  - id: "react_direct_dom_manipulation"
+    language: "javascript"
+    description: "AI-generated React code sometimes directly manipulates the DOM, breaking React's virtual DOM mechanism"
+    observed_in:
+      - "Claude-generated React components with DOM access"
+    detection_method: "regex"
+    regex_pattern: "document\.(getElementById|querySelector|innerHTML)"
+    severity: "medium"
+    fix_suggestion: "Use React refs and useRef instead of direct DOM manipulation"
+    frameworks: ["react"]
+
+  - id: "react_missing_key_prop"
+    language: "javascript"
+    description: "AI-generated list rendering often omits the key attribute, causing React diff algorithm performance issues and state errors"
+    observed_in:
+      - "Kimi-generated .map() list rendering"
+      - "AI-generated dynamic lists"
+    detection_method: "regex"
+    regex_pattern: "\.map\s*\(\s*\(\s*\w+\s*\)\s*=>\s*<"
+    severity: "medium"
+    fix_suggestion: "Add unique key to list items: .map(item => <div key={item.id}>)"
+    frameworks: ["react"]
+
+  - id: "react_state_mutation"
+    language: "javascript"
+    description: "AI-generated React state updates sometimes directly mutate state objects instead of creating new ones"
+    observed_in:
+      - "Kimi-generated state management code"
+    detection_method: "regex"
+    regex_pattern: "setState\s*\([^)]*\.push\s*\(|setState\s*\([^)]*\.splice\s*\("
+    severity: "high"
+    fix_suggestion: "Create new array: setState([...state, newItem]) or use immer for immutable updates"
+    frameworks: ["react"]
+
+  - id: "react_missing_error_boundary"
+    language: "javascript"
+    description: "AI-generated React applications often lack Error Boundaries, allowing a single component error to crash the entire application"
+    observed_in:
+      - "AI-generated React app entry points"
+    detection_method: "regex"
+    regex_pattern: "ReactDOM\.render|createRoot"
+    severity: "medium"
+    fix_suggestion: "Add Error Boundary component wrapping routes or critical components"
+    frameworks: ["react"]

@@ -1,0 +1,109 @@
+# AI Bug Pattern Library for FastAPI + Python
+# Patterns observed in real-world AI-generated code analysis
+# 
+# NOTE: These patterns are based on observed phenomena, not statistical frequencies.
+# "observed_in" records where we have seen this pattern occur.
+
+patterns:
+  - id: "fastapi_missing_pydantic_validation"
+    language: "python"
+    description: "AI-generated FastAPI endpoints often omit Pydantic model validation for input parameters, leaving inputs unvalidated"
+    observed_in:
+      - "Kimi-generated FastAPI code in a production project"
+      - "Claude-generated API endpoints without input validation"
+    detection_method: "ast"
+    severity: "medium"
+    fix_suggestion: "Add Pydantic models with Field() validation constraints. Example: class SearchRequest(BaseModel): query: str = Field(..., min_length=1, max_length=100)"
+    example_bad: |
+      @app.post("/api/search")
+      async def search(query: str, country: str):
+          # No validation on query length or country enum
+          pass
+    example_good: |
+      class SearchRequest(BaseModel):
+          query: str = Field(..., min_length=1, max_length=100)
+          country: str = Field(..., pattern="^(US|DE|CN|ALL)$")
+
+      @app.post("/api/search")
+      async def search(req: SearchRequest):
+          pass
+    frameworks: ["fastapi"]
+
+  - id: "fastapi_missing_cors"
+    language: "python"
+    description: "AI-generated FastAPI applications often forget CORS configuration, causing frontend cross-origin request failures"
+    observed_in:
+      - "Kimi-generated FastAPI boilerplate code"
+    detection_method: "regex"
+    regex_pattern: "from fastapi import FastAPI(?!.*CORSMiddleware)"
+    severity: "medium"
+    fix_suggestion: "Add CORS middleware: from fastapi.middleware.cors import CORSMiddleware; app.add_middleware(CORSMiddleware, allow_origins=['https://yourdomain.com'])"
+    frameworks: ["fastapi"]
+
+  - id: "db_connection_not_closed"
+    language: "python"
+    description: "AI-generated database code often omits connection cleanup or context managers, leading to connection leaks"
+    observed_in:
+      - "Various AI-generated database access patterns"
+    detection_method: "regex"
+    regex_pattern: "(connect\s*\(|create_engine\s*\()"
+    severity: "high"
+    fix_suggestion: "Use async with or context managers. Example: async with engine.begin() as conn:"
+    frameworks: ["fastapi", "flask", "django"]
+
+  - id: "async_missing_try_except"
+    language: "python"
+    description: "AI-generated async functions often lack try/except blocks, causing unhandled exceptions to crash the application"
+    observed_in:
+      - "Kimi-generated async route handlers"
+      - "Claude-generated async service functions"
+    detection_method: "ast"
+    severity: "medium"
+    fix_suggestion: "Wrap async functions in try/except, especially those performing IO operations (database, HTTP requests, file reads)"
+    frameworks: ["fastapi", "asyncio"]
+
+  - id: "hardcoded_config_values"
+    language: "python"
+    description: "AI-generated configuration code frequently hardcodes database URLs, API keys, and other environment-specific values"
+    observed_in:
+      - "AI-generated config.py files"
+      - "Kimi-generated database connection strings"
+    detection_method: "regex"
+    regex_pattern: "(DATABASE_URL|DB_HOST|REDIS_URL|API_BASE_URL)\s*=\s*['"]"
+    severity: "high"
+    fix_suggestion: "Use pydantic-settings or python-dotenv to read from environment variables"
+    frameworks: ["fastapi", "flask", "django"]
+
+  - id: "missing_rate_limiting"
+    language: "python"
+    description: "AI-generated API endpoints often lack rate limiting, making them vulnerable to abuse"
+    observed_in:
+      - "AI-generated public API endpoints"
+    detection_method: "regex"
+    regex_pattern: "@app\.(get|post|put|delete)\s*\("
+    severity: "medium"
+    fix_suggestion: "Add slowapi or fastapi-limiter for rate limiting"
+    frameworks: ["fastapi"]
+
+  - id: "missing_input_sanitization"
+    language: "python"
+    description: "AI-generated user input handling code often lacks XSS/injection protection when rendering HTML or templates"
+    observed_in:
+      - "AI-generated template rendering code"
+    detection_method: "regex"
+    regex_pattern: "(render_template|jinja2|mark_safe|\.html)"
+    severity: "high"
+    fix_suggestion: "Use bleach or markupsafe to sanitize user input. Never render unfiltered HTML directly"
+    frameworks: ["fastapi", "flask", "django"]
+
+  - id: "missing_logging_config"
+    language: "python"
+    description: "AI-generated application code often uses print() instead of structured logging, making production debugging difficult"
+    observed_in:
+      - "AI-generated error handling code"
+      - "Kimi-generated debug output"
+    detection_method: "regex"
+    regex_pattern: "(print\s*\(|console\.log)"
+    severity: "low"
+    fix_suggestion: "Use loguru or structlog with JSON output for production logging"
+    frameworks: ["fastapi", "flask", "django"]

@@ -1,0 +1,62 @@
+{
+  "version": 2,
+  "updated_at": "2026-07-23",
+  "rules": [
+    {
+      "id": "jwt_hardcoded_secret",
+      "language": "python",
+      "pattern": "(?:JWT_SECRET|jwt_secret|SECRET_KEY)\\s*=\\s*[\"'][^\"']{8,}[\"']",
+      "severity": "critical",
+      "message": "Hardcoded JWT/secret key - anyone with the code can forge tokens",
+      "suggestion": "Load from environment: os.environ.get('JWT_SECRET')"
+    },
+    {
+      "id": "flask_debug_true",
+      "language": "python",
+      "pattern": "app\\.run\\s*\\([^)]*debug\\s*=\\s*True",
+      "severity": "high",
+      "message": "Flask debug mode enabled - exposes debugger console in production",
+      "suggestion": "Set debug=False in production; control via environment variable"
+    },
+    {
+      "id": "requests_no_timeout",
+      "language": "python",
+      "pattern": "requests\\.(?:get|post|put|delete|patch)\\s*\\([^)]*\\)(?!.*timeout)",
+      "severity": "medium",
+      "message": "HTTP request without timeout - can hang forever",
+      "suggestion": "Add timeout parameter: requests.get(url, timeout=10)"
+    },
+    {
+      "id": "js_localstorage_token",
+      "language": "javascript",
+      "pattern": "localStorage\\.(?:setItem|getItem)\\s*\\([\"'](?:token|jwt|auth|session)",
+      "severity": "high",
+      "message": "Auth token in localStorage - readable by any XSS payload",
+      "suggestion": "Use httpOnly cookies for tokens, or in-memory storage for SPAs"
+    },
+    {
+      "id": "js_eval_function",
+      "language": "javascript",
+      "pattern": "\\beval\\s*\\(|new\\s+Function\\s*\\(",
+      "severity": "critical",
+      "message": "Dynamic code execution (eval / new Function) - injection risk",
+      "suggestion": "Use JSON.parse for data; refactor logic to avoid dynamic code"
+    },
+    {
+      "id": "ssl_cert_disabled",
+      "language": "python",
+      "pattern": "(?:verify_mode\\s*=\\s*ssl\\.CERT_NONE|check_hostname\\s*=\\s*False)",
+      "severity": "high",
+      "message": "SSL certificate verification disabled - SMTP/HTTP traffic can be intercepted (MITM), leaking credentials",
+      "suggestion": "Delete these lines. Fix the root cause instead: pip install --upgrade certifi, or install your corporate proxy root cert"
+    },
+    {
+      "id": "smtp_no_timeout",
+      "language": "python",
+      "pattern": "smtplib\\.SMTP(?:_SSL)?\\([^)]*\\)(?!.*timeout)",
+      "severity": "medium",
+      "message": "SMTP connection without timeout - a hung mail server blocks the thread forever",
+      "suggestion": "smtplib.SMTP_SSL(host, port, timeout=30)"
+    }
+  ]
+}
